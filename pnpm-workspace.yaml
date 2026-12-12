@@ -27,7 +27,7 @@ catalog:
   "ajv": "8.20.0"
   "fastify": "5.12.4"
   "jsdom": "30.0.1"
-  "memfs": "4.75.0"
+  "memfs": "4.80.1"
   "npm-run-all2": "9.0.3"
   "postcss-preset-env": "11.5.2"
   "react": "19.3.0"
