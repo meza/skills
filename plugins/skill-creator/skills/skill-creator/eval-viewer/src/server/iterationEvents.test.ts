@@ -266,10 +266,8 @@ it('watches the native realpath spelling on Windows', () => {
   const originalPlatform = process.platform;
   Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' });
   try {
-    vi.mocked(realpathSync.native).mockReturnValue('C:\\Users\\runneradmin\\AppData\\Local\\Temp\\watched');
-    expect(watchableDirectory('C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\watched')).toBe(
-      'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\watched'
-    );
+    vi.mocked(realpathSync.native).mockReturnValue('C:\\Temp\\watched');
+    expect(watchableDirectory('C:\\Temp\\SHORT~1')).toBe('C:\\Temp\\watched');
   } finally {
     Object.defineProperty(process, 'platform', { configurable: true, value: originalPlatform });
   }
