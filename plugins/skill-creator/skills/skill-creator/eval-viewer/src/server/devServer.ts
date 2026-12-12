@@ -27,7 +27,7 @@ export interface RunningDevServer {
  * Starts the local development viewer with Vite serving the client and Fastify serving the API.
  *
  * The optional third CLI argument is the evaluation workspace root. When omitted, the generated
- * visual fixture workspace is used so `npm run dev:server` can launch without a real eval run.
+ * visual fixture workspace is used so `pnpm run dev:server` can launch without a real eval run.
  */
 export async function startDevServer(options: StartDevServerOptions): Promise<RunningDevServer> {
   const apiPort = DEFAULT_PORT + 1;

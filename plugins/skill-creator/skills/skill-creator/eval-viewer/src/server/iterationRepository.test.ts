@@ -61,16 +61,16 @@ it('loads an iteration from explicit evaluator artifacts with comparison data', 
     durationSeconds: 24,
     workingDirectory: join(iterationRoot, 'eval-1', 'skill', 'work')
   });
-  expect(iteration.runs[0]?.artifactPaths.runArtifacts).toBe(
+  expect(iteration.runs.at(0)?.artifactPaths.runArtifacts).toBe(
     join(iterationRoot, 'eval-1', 'skill', 'run_artifacts.json')
   );
-  expect(iteration.runs[0]?.comparisons.baseline).toMatchObject({
+  expect(iteration.runs.at(0)?.comparisons.baseline).toMatchObject({
     runType: 'baseline',
     passRateDelta: 1,
     tokenDelta: 300,
     durationDelta: 6
   });
-  expect(iteration.runs[0]?.comparisons.previousIteration).toMatchObject({
+  expect(iteration.runs.at(0)?.comparisons.previousIteration).toMatchObject({
     passRateDelta: 1,
     tokenDelta: -200,
     durationDelta: -6
@@ -103,7 +103,7 @@ it('uses iteration directory numbers instead of manifest iteration values when s
     latestIteration: latestDirectoryNumber
   });
   expect(iteration.summary.iteration).not.toBe(mismatchedLatestManifestIteration);
-  expect(iteration.runs[0]?.artifactPaths.grading).toContain(`iteration-${latestDirectoryNumber}`);
+  expect(iteration.runs.at(0)?.artifactPaths.grading).toContain(`iteration-${latestDirectoryNumber}`);
 });
 
 it('loads a requested iteration from an evaluation workspace root', async () => {
@@ -118,7 +118,7 @@ it('loads a requested iteration from an evaluation workspace root', async () => 
     iteration: 1,
     latestIteration: 3
   });
-  expect(iteration.runs[0]?.artifactPaths.grading).toContain('iteration-1');
+  expect(iteration.runs.at(0)?.artifactPaths.grading).toContain('iteration-1');
 });
 
 it('excludes a failed latest iteration and loads the previous reviewable iteration', async () => {
@@ -281,7 +281,7 @@ it('uses real grader turn results from recorded artifact paths', async () => {
     response: 'feat!: support signing key rotation',
     transcript: expect.stringContaining('ASSISTANT: feat!: support signing key rotation')
   });
-  expect(iteration.runs[0]?.feedback.turns).toEqual([
+  expect(iteration.runs.at(0)?.feedback.turns).toEqual([
     { expectations: [{ comment: 'Nested turn feedback.', expectation_id: SAMPLE_SKILL_EXPECTATION_ID }], turn: 1 }
   ]);
   expect(iteration.runs[0]?.issues).toEqual([]);
@@ -321,7 +321,7 @@ it('recalculates baseline comparison scores and surfaces their inconsistent summ
 
   const iteration = await loadIteration(root);
 
-  expect(iteration.runs[0]?.comparisons.baseline?.passRateDelta).toBe(1);
+  expect(iteration.runs.at(0)?.comparisons.baseline?.passRateDelta).toBe(1);
   expect(iteration.runs[0]?.issues).toContainEqual({
     artifact: gradingPath,
     message:
@@ -678,7 +678,7 @@ it('loads expectation feedback by expectation id instead of array position', asy
 
   const iteration = await loadIteration(root);
 
-  expect(iteration.runs[0]?.feedback.turns).toEqual([
+  expect(iteration.runs.at(0)?.feedback.turns).toEqual([
     {
       expectations: [
         {
@@ -732,7 +732,7 @@ it('loads overall expectation feedback by expectation id', async () => {
 
   const iteration = await loadIteration(root);
 
-  expect(iteration.runs[0]?.feedback.overall).toEqual([
+  expect(iteration.runs.at(0)?.feedback.overall).toEqual([
     { comment: 'Overall ID note.', expectation_id: overallExpectationId }
   ]);
 });
@@ -761,7 +761,7 @@ it('keeps overall expectation feedback empty when no review exists', async () =>
 
   const iteration = await loadIteration(root);
 
-  expect(iteration.runs[0]?.feedback.overall).toEqual([{ comment: '', expectation_id: overallExpectationId }]);
+  expect(iteration.runs.at(0)?.feedback.overall).toEqual([{ comment: '', expectation_id: overallExpectationId }]);
 });
 
 it('rejects malformed eval ids in current feedback artifacts', async () => {
@@ -872,7 +872,7 @@ it('rejects malformed turn artifact entries', async () => {
 it('loads previous iteration comparisons from numbered iteration directories', async () => {
   const iteration = await loadIteration(root);
 
-  expect(iteration.runs[0]?.comparisons.previousIteration).toMatchObject({
+  expect(iteration.runs.at(0)?.comparisons.previousIteration).toMatchObject({
     runType: 'skill',
     passRateDelta: 1
   });
@@ -886,7 +886,7 @@ it('recalculates previous iteration comparison scores and surfaces inconsistent 
 
   const iteration = await loadIteration(root);
 
-  expect(iteration.runs[0]?.comparisons.previousIteration?.passRateDelta).toBe(1);
+  expect(iteration.runs.at(0)?.comparisons.previousIteration?.passRateDelta).toBe(1);
   expect(iteration.runs[0]?.issues).toContainEqual({
     artifact: gradingPath,
     message:
@@ -901,7 +901,7 @@ it('surfaces malformed previous iteration comparison artifacts', async () => {
 
   const iteration = await loadIteration(root);
 
-  expect(iteration.runs[0]?.comparisons.previousIteration).toBeUndefined();
+  expect(iteration.runs.at(0)?.comparisons.previousIteration).toBeUndefined();
   expect(iteration.runs[0]?.issues).toContainEqual(
     expect.objectContaining({
       message: 'Invalid previous iteration comparison target',
@@ -916,7 +916,7 @@ it('surfaces incomplete previous iteration comparison artifacts', async () => {
 
   const iteration = await loadIteration(root);
 
-  expect(iteration.runs[0]?.comparisons.previousIteration).toBeUndefined();
+  expect(iteration.runs.at(0)?.comparisons.previousIteration).toBeUndefined();
   expect(iteration.runs[0]?.issues).toContainEqual(
     expect.objectContaining({
       message: 'Missing previous iteration comparison target',

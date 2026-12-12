@@ -21,7 +21,7 @@ export default defineConfig({
     trace: 'on-first-retry'
   },
   webServer: {
-    command: 'npm run serve:visual',
+    command: 'pnpm run serve:visual',
     env: { PORT: String(port) },
     reuseExistingServer: false,
     timeout: 240_000,

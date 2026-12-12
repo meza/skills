@@ -54,7 +54,7 @@ function runReleases({
 }) {
   const executable = semanticReleaseExecutable(root, platform)
   if (!existsSync(executable)) {
-    reportError('Release toolchain is missing. Run npm ci from the repository root.')
+    reportError('Release toolchain is missing. Run pnpm ci from the repository root.')
     return 1
   }
 
