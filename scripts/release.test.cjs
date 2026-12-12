@@ -134,7 +134,18 @@ test('checks every component before the marketplace', () => {
   assert.ok(calls.every(call => call.options.shell === false))
 })
 
-test('publishes with a recursion guard and runs the marketplace last', () => {
+test('publishes with a recursion guard and runs the marketplace last', t => {
+  const root = mkdtempSync(join(tmpdir(), 'semantic-release-windows-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const bin = join(root, 'node_modules', '.bin')
+  mkdirSync(bin, { recursive: true })
+  writeFileSync(join(bin, 'semantic-release.cmd'), '')
+  for (const directory of pluginDirectories(repoRoot)) {
+    const plugin = join(root, 'plugins', basename(directory))
+    mkdirSync(plugin, { recursive: true })
+    writeFileSync(join(plugin, '.releaserc.cjs'), '')
+  }
+
   const calls = []
   const spawn = (executable, args, options) => {
     calls.push({ executable, args, options })
@@ -142,7 +153,7 @@ test('publishes with a recursion guard and runs the marketplace last', () => {
   }
 
   assert.equal(
-    publishReleases({ env: {}, platform: 'win32', root: repoRoot, spawn }),
+    publishReleases({ env: {}, platform: 'win32', root, spawn }),
     0
   )
   assert.equal(calls.length, 4)
@@ -152,7 +163,7 @@ test('publishes with a recursion guard and runs the marketplace last', () => {
   assert.ok(calls.every(call => call.options.env[INTERNAL_PUSH] === '1'))
   assert.ok(calls.every(call => call.options.shell === false))
   assert.ok(calls.every(call => call.options.windowsVerbatimArguments === true))
-  assert.equal(calls[3].options.cwd, repoRoot)
+  assert.equal(calls[3].options.cwd, root)
 })
 
 test('reports how to install a missing release toolchain', () => {
@@ -175,7 +186,7 @@ test('reports how to install a missing release toolchain', () => {
     assert.equal(status, 1)
     assert.equal(called, false)
     assert.deepEqual(errors, [
-      'Release toolchain is missing. Run npm ci from the repository root.',
+      'Release toolchain is missing. Run pnpm ci from the repository root.',
     ])
   } finally {
     rmSync(root, { recursive: true, force: true })

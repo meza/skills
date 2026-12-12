@@ -5,11 +5,17 @@ on:
     branches: [main]
     paths:
       - plugins/skill-creator/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - .github/workflows/skill-creator.yml
   push:
     branches: [main]
     paths:
       - plugins/skill-creator/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - .github/workflows/skill-creator.yml
 
 permissions:
@@ -69,18 +75,18 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Set up pnpm and Node
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version-file: plugins/skill-creator/skills/skill-creator/eval-viewer/package.json
-          cache: npm
-          cache-dependency-path: plugins/skill-creator/skills/skill-creator/eval-viewer/package-lock.json
+          runtime: node@24.18.0
+          cache: true
+          install: false
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm --filter eval-viewer install --frozen-lockfile
 
       - name: Validate
-        run: npm run validate
+        run: pnpm run validate
 
       # Runs whenever coverage output exists, so a threshold failure inside
       # `validate` still produces a report instead of just a red step.
@@ -103,10 +109,10 @@ jobs:
       # `--with-deps` also installs Chromium's OS libraries (libnspr4 et al),
       # which the slim runner image does not ship.
       - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
 
       - name: Visual tests
-        run: npm run test:visual
+        run: pnpm run test:visual
 
       - name: Upload Playwright failure artifacts
         if: failure()
@@ -128,15 +134,15 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Set up pnpm and Node
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version-file: plugins/skill-creator/skills/skill-creator/eval-viewer/package.json
-          cache: npm
-          cache-dependency-path: plugins/skill-creator/skills/skill-creator/eval-viewer/package-lock.json
+          runtime: node@24.18.0
+          cache: true
+          install: false
 
       - name: Install test dependencies
-        run: npm ci
+        run: pnpm --filter eval-viewer install --frozen-lockfile
 
       - name: Test packaged viewer cache safety
-        run: npm run test:package
+        run: pnpm run test:package

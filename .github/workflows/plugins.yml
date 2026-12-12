@@ -10,7 +10,8 @@ on:
       - .release*.cjs
       - .releaserc.cjs
       - package.json
-      - package-lock.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - scripts/**
       - plugins/**
       - skills/**
@@ -25,7 +26,8 @@ on:
       - .release*.cjs
       - .releaserc.cjs
       - package.json
-      - package-lock.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - scripts/**
       - plugins/**
       - skills/**
@@ -51,15 +53,15 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Set up pnpm and Node
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version: 24.18.0
-          cache: npm
-          cache-dependency-path: package-lock.json
+          runtime: node@24.18.0
+          cache: true
+          install: false
 
       - name: Install release toolchain
-        run: npm ci --ignore-scripts
+        run: pnpm --filter mezas-skills-release-toolchain install --frozen-lockfile --ignore-scripts
 
       - name: Test release orchestration and hook integration
         run: node --test .githooks/pre-push.test.cjs scripts/release.test.cjs

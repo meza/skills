@@ -93,20 +93,20 @@ test('marketplace releases only for generated plugin release commits', () => {
   ])
 })
 
-test('pending release checks direct maintainers to the npm command', () => {
+test('pending release checks direct maintainers to the pnpm command', () => {
   for (const config of [
     loadCheckConfig('../../.release-plugin.cjs'),
     loadCheckConfig('../../.releaserc.cjs'),
   ]) {
     const exec = replacementConfig(config, '@semantic-release/exec')
-    assert.match(exec.verifyReleaseCmd, /Run: npm run release/)
+    assert.match(exec.verifyReleaseCmd, /Run pnpm run release\./)
     assert.doesNotMatch(exec.verifyReleaseCmd, /pre-push --release/)
   }
 })
 
 test('root package owns only the pinned release toolchain', () => {
   assert.equal(releasePackage.private, true)
-  assert.equal(releasePackage.packageManager, 'npm@11.16.0')
+  assert.match(releasePackage.packageManager, /^pnpm@\d+\.\d+\.\d+$/)
   assert.deepEqual(releasePackage.engines, { node: '24.18.0' })
   assert.deepEqual(releasePackage.scripts, {
     release: 'node scripts/release.cjs',
@@ -114,13 +114,13 @@ test('root package owns only the pinned release toolchain', () => {
   assert.equal('workspaces' in releasePackage, false)
   assert.equal('version' in releasePackage, false)
   assert.deepEqual(releasePackage.devDependencies, {
-    '@semantic-release/changelog': '7.0.0',
-    '@semantic-release/commit-analyzer': '13.0.1',
-    '@semantic-release/exec': '7.1.0',
-    '@semantic-release/git': '11.0.1',
-    '@semantic-release/release-notes-generator': '14.1.1',
-    'semantic-release': '25.0.8',
-    'semantic-release-monorepo': '8.0.2',
-    'semantic-release-replace-plugin': '1.2.7',
+    '@semantic-release/changelog': 'catalog:',
+    '@semantic-release/commit-analyzer': 'catalog:',
+    '@semantic-release/exec': 'catalog:',
+    '@semantic-release/git': 'catalog:',
+    '@semantic-release/release-notes-generator': 'catalog:',
+    'semantic-release': 'catalog:',
+    'semantic-release-monorepo': 'catalog:',
+    'semantic-release-replace-plugin': 'catalog:',
   })
 })

@@ -7,10 +7,10 @@ before changing plugin package structure or shared runtime artifacts.
 
 ## Prepare a checkout
 
-Use Git, Node `24.18.0`, and npm `11.16.0`, which are the versions declared by the root package and used by the repository workflows. Install the locked release toolchain from the repository root:
+Use Git, Node `24.18.0`, and pnpm `12.27.0`, which are the versions declared by the root package and used by the repository workflows. Install the locked release toolchain from the repository root:
 
 ```console
-npm ci
+pnpm ci
 ```
 
 Then enable the tracked hook:
@@ -82,10 +82,10 @@ Before opening a pull request, review the diff for generated files, unrelated ed
 
 ## Release prerequisites
 
-Run `npm ci` whenever `package-lock.json` changes or `node_modules` is absent. The root package contains only exact release-toolchain development dependencies and the release command; it defines no workspaces, package version, or publishing workflow.
+Run `pnpm ci` whenever `pnpm-lock.yaml` changes or `node_modules` is absent. The root package contains only exact release-toolchain development dependencies and the release command; it defines no workspaces, package version, or publishing workflow.
 
 If the local release executable is absent, release checks and publication exit
-with instructions to run `npm ci`.
+with instructions to run `pnpm ci`.
 
 Releases run only from `main`. Start with a clean, current branch, passing validation, and direct permission to push commits and tags to `main`.
 
@@ -94,7 +94,7 @@ Releases run only from `main`. Start with a clean, current branch, passing valid
 Run the cross-platform release command from the repository root:
 
 ```console
-npm run release
+pnpm run release
 ```
 
 The release script invokes semantic-release sequentially for each configured plugin and then for the aggregate marketplace. It does not calculate versions or edit release files itself. The pre-push hook calls the same script's non-mutating check operation; it is not a release entry point.

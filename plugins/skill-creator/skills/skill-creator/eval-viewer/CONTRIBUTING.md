@@ -11,7 +11,7 @@ cd plugins/skill-creator/skills/skill-creator/eval-viewer
 Install the Node dependencies declared by the viewer project:
 
 ```bash
-npm install
+pnpm install
 ```
 
 The viewer uses Node tooling for its own maintenance. The Python evaluator
@@ -20,10 +20,10 @@ tooling in the parent `skill-creator` directory does not replace these checks.
 ## Maintain the distribution
 
 The committed `dist/` directory is the viewer payload installed with the
-plugin. `npm run build` regenerates both the browser assets and the bundled Node
+plugin. `pnpm run build` regenerates both the browser assets and the bundled Node
 server. Do not edit generated files directly.
 
-`npm run validate` rebuilds the distribution. The repository must remain clean
+`pnpm run validate` rebuilds the distribution. The repository must remain clean
 after that command so CI can detect stale or non-deterministic generated output.
 The packaged-viewer test copies the payload without `node_modules`, launches it
 from an external working directory, and verifies that runtime state stays out
@@ -36,8 +36,8 @@ Stylelint across the client styles, run the full test suite, run full coverage,
 and run the Playwright visual test suite:
 
 ```bash
-npm run validate
-npm run test:visual
+pnpm run validate
+pnpm run test:visual
 ```
 
 Do not run individual parts of these commands for actual verification.
@@ -62,7 +62,7 @@ applied.
 Coverage must always be measured across the whole viewer project:
 
 ```bash
-npm run coverage
+pnpm run coverage
 ```
 
 The viewer requires 100% meaningful coverage. Do not run or report narrowed
@@ -85,7 +85,7 @@ It is always more likely that they've caught a bug in the application than the s
 The ONLY command to update Playwright snapshots is:
 
 ```bash
-npm run test:visual:update
+pnpm run test:visual:update
 ```
 
 This might take a while, so be patient.

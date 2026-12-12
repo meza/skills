@@ -1,0 +1,43 @@
+packages:
+  - plugins/skill-creator/skills/skill-creator/eval-viewer
+
+strictPeerDependencies: true
+
+allowBuilds:
+  esbuild@0.28.2: true
+
+catalog:
+  "@biomejs/biome": "2.5.6"
+  "@fastify/static": "^8.3.0"
+  "@meza/biome": "1.3.12"
+  "@playwright/test": "1.63.0"
+  "@semantic-release/changelog": "7.0.0"
+  "@semantic-release/commit-analyzer": "13.0.1"
+  "@semantic-release/exec": "7.1.0"
+  "@semantic-release/git": "11.0.1"
+  "@semantic-release/release-notes-generator": "14.1.1"
+  "@testing-library/jest-dom": "7.0.1"
+  "@testing-library/react": "16.3.3"
+  "@testing-library/user-event": "14.6.7"
+  "@types/node": "24.13.3"
+  "@types/react": "19.3.0"
+  "@types/react-dom": "19.3.0"
+  "@vitejs/plugin-react": "6.1.1"
+  "@vitest/coverage-v8": "4.1.10"
+  "ajv": "8.20.0"
+  "fastify": "5.12.4"
+  "jsdom": "30.0.1"
+  "memfs": "4.75.0"
+  "npm-run-all2": "9.0.3"
+  "postcss-preset-env": "11.5.2"
+  "react": "19.3.0"
+  "react-dom": "19.3.0"
+  "semantic-release": "25.0.8"
+  "semantic-release-monorepo": "8.0.2"
+  "semantic-release-replace-plugin": "1.2.7"
+  "stylelint": "17.15.0"
+  "stylelint-config-standard": "40.0.0"
+  "tsx": "4.23.13"
+  "typescript": "7.0.2"
+  "vite": "8.3.0"
+  "vitest": "4.1.10"
