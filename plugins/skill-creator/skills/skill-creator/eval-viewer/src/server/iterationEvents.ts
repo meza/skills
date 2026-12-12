@@ -180,6 +180,17 @@ class IterationEventHub {
       const watcher = watch(directory, (eventType, filename) =>
         this.scheduleIterationChecks(directory, eventType, filename)
       );
+      // Watcher errors arrive asynchronously (Windows emits them readily);
+      // without a handler the EventEmitter throws and takes the process down.
+      watcher.on('error', (error: unknown) => {
+        this.logger.warn(
+          {
+            directoryKind: iterationDirectoryKind(directory, this.workspaceRoot),
+            error: errorMessage(error)
+          },
+          'iteration_notifier_watch_error'
+        );
+      });
       this.watchers.push(watcher);
       this.watchedDirectories.add(directory);
     } catch (error) {

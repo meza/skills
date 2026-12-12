@@ -46653,6 +46653,12 @@ var IterationEventHub = class {
 		if (this.watchedDirectories.has(directory)) return;
 		try {
 			const watcher = watch(directory, (eventType, filename) => this.scheduleIterationChecks(directory, eventType, filename));
+			watcher.on("error", (error) => {
+				this.logger.warn({
+					directoryKind: iterationDirectoryKind(directory, this.workspaceRoot),
+					error: errorMessage(error)
+				}, "iteration_notifier_watch_error");
+			});
 			this.watchers.push(watcher);
 			this.watchedDirectories.add(directory);
 		} catch (error) {

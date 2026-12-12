@@ -20,7 +20,7 @@ const NEXT_REVIEWABLE_ITERATION = 3;
 beforeEach(() => {
   vol.reset();
   vi.mocked(watch).mockClear();
-  vi.mocked(watch).mockImplementation(() => ({ close: vi.fn() }) as never);
+  vi.mocked(watch).mockImplementation(() => ({ close: vi.fn(), on: vi.fn() }) as never);
   logger.error.mockClear();
   logger.info.mockClear();
   logger.warn.mockClear();
@@ -228,6 +228,34 @@ it('logs watcher startup failures and keeps the hub usable', async () => {
   );
   unsubscribe();
   hub.close();
+});
+
+it('logs asynchronous watcher errors without tearing down the hub', async () => {
+  const root = join('/memory', 'watch-error');
+  await writeSampleWorkspaceWithHistory(root);
+
+  const hub = await createIterationEventHub(root, logger);
+
+  const [firstWatchResult] = vi.mocked(watch).mock.results;
+  expect(firstWatchResult).toBeDefined();
+  const registeredWatcher = firstWatchResult?.value as {
+    close: ReturnType<typeof vi.fn>;
+    on: ReturnType<typeof vi.fn>;
+  };
+  const errorHandlers = registeredWatcher.on.mock.calls.filter(([event]) => event === 'error');
+  expect(errorHandlers).toHaveLength(1);
+
+  const [errorHandlerCall] = errorHandlers;
+  expect(errorHandlerCall).toBeDefined();
+  const errorHandler = errorHandlerCall?.[1] as (error: unknown) => void;
+  errorHandler(new Error('EPERM: watch handle lost'));
+
+  expect(logger.warn).toHaveBeenCalledWith(
+    expect.objectContaining({ directoryKind: 'results', error: 'EPERM: watch handle lost' }),
+    'iteration_notifier_watch_error'
+  );
+  hub.close();
+  expect(registeredWatcher.close).toHaveBeenCalled();
 });
 
 it('formats non-error watcher failures in the notifier log', async () => {
