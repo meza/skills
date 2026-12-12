@@ -27,6 +27,12 @@ const fsPromisesMock = {
 const fsMock = {
   accessSync: fs.accessSync.bind(fs),
   constants: fs.constants,
+  realpathSync: Object.assign(
+    vi.fn((path: string) => path),
+    {
+      native: vi.fn((path: string) => path)
+    }
+  ),
   watch: vi.fn(() => ({ close: vi.fn() }))
 };
 

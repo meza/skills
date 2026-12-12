@@ -1,10 +1,10 @@
-import { watch } from 'node:fs';
+import { realpathSync, watch } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { writeSampleIteration, writeSampleWorkspaceWithHistory } from '../../tests/fixtures/sampleIteration.js';
 import { vol } from '../../tests/support/memfs.js';
-import { createIterationEventHub } from './iterationEvents.js';
+import { createIterationEventHub, watchableDirectory } from './iterationEvents.js';
 
 vi.mock('./artifactSchemas.js', async () => await import('../../tests/support/fakeArtifactSchemas.js'));
 
@@ -20,7 +20,7 @@ const NEXT_REVIEWABLE_ITERATION = 3;
 beforeEach(() => {
   vol.reset();
   vi.mocked(watch).mockClear();
-  vi.mocked(watch).mockImplementation(() => ({ close: vi.fn() }) as never);
+  vi.mocked(watch).mockImplementation(() => ({ close: vi.fn(), on: vi.fn() }) as never);
   logger.error.mockClear();
   logger.info.mockClear();
   logger.warn.mockClear();
@@ -228,6 +228,62 @@ it('logs watcher startup failures and keeps the hub usable', async () => {
   );
   unsubscribe();
   hub.close();
+});
+
+it('logs asynchronous watcher errors without tearing down the hub', async () => {
+  const root = join('/memory', 'watch-error');
+  await writeSampleWorkspaceWithHistory(root);
+
+  const hub = await createIterationEventHub(root, logger);
+
+  const [firstWatchResult] = vi.mocked(watch).mock.results;
+  expect(firstWatchResult).toBeDefined();
+  const registeredWatcher = firstWatchResult?.value as {
+    close: ReturnType<typeof vi.fn>;
+    on: ReturnType<typeof vi.fn>;
+  };
+  const errorHandlers = registeredWatcher.on.mock.calls.filter(([event]) => event === 'error');
+  expect(errorHandlers).toHaveLength(1);
+
+  const [errorHandlerCall] = errorHandlers;
+  expect(errorHandlerCall).toBeDefined();
+  const errorHandler = errorHandlerCall?.[1] as (error: unknown) => void;
+  errorHandler(new Error('EPERM: watch handle lost'));
+
+  expect(logger.warn).toHaveBeenCalledWith(
+    expect.objectContaining({ directoryKind: 'results', error: 'EPERM: watch handle lost' }),
+    'iteration_notifier_watch_error'
+  );
+  hub.close();
+  expect(registeredWatcher.close).toHaveBeenCalled();
+});
+
+it('passes non-Windows directories through unchanged', () => {
+  expect(watchableDirectory('/memory/events')).toBe('/memory/events');
+});
+
+it('watches the native realpath spelling on Windows', () => {
+  const originalPlatform = process.platform;
+  Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' });
+  try {
+    vi.mocked(realpathSync.native).mockReturnValue('C:\\Temp\\watched');
+    expect(watchableDirectory('C:\\Temp\\SHORT~1')).toBe('C:\\Temp\\watched');
+  } finally {
+    Object.defineProperty(process, 'platform', { configurable: true, value: originalPlatform });
+  }
+});
+
+it('falls back to the given directory when the Windows realpath fails', () => {
+  const originalPlatform = process.platform;
+  Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' });
+  try {
+    vi.mocked(realpathSync.native).mockImplementation(() => {
+      throw new Error('ENOENT');
+    });
+    expect(watchableDirectory('C:\\missing')).toBe('C:\\missing');
+  } finally {
+    Object.defineProperty(process, 'platform', { configurable: true, value: originalPlatform });
+  }
 });
 
 it('formats non-error watcher failures in the notifier log', async () => {

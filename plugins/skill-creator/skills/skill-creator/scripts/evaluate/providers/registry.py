@@ -5,10 +5,12 @@ import sys
 from . import Provider
 from .claude import ClaudeProvider
 from .codex import CodexProvider
+from .opencode import OpenCodeProvider
 
 PROVIDERS = {
     "claude": ClaudeProvider,
     "codex": CodexProvider,
+    "opencode": OpenCodeProvider,
 }
 
 

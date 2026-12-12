@@ -137,7 +137,7 @@ Use the absolute Python 3.13 path resolved during preflight:
 <python-3.13-path> <skill-creator-path>/scripts/evaluate_skill.py \
   --skill-path <path-to-skill> \
   --run-root <path-to-run-root> \
-  --provider <claude|codex> \
+  --provider <claude|codex|opencode> \
   --model <model-id> \
   --effort <effort>
 ```
@@ -158,7 +158,7 @@ Subset command:
 <python-3.13-path> <skill-creator-path>/scripts/evaluate_skill.py \
   --skill-path <path-to-skill> \
   --run-root <path-to-run-root> \
-  --provider <claude|codex> \
+  --provider <claude|codex|opencode> \
   --model <model-id> \
   --effort <effort> \
   --eval-ids 1,3
@@ -170,7 +170,7 @@ Skill-only command:
 <python-3.13-path> <skill-creator-path>/scripts/evaluate_skill.py \
   --skill-path <path-to-skill> \
   --run-root <path-to-run-root> \
-  --provider <claude|codex> \
+  --provider <claude|codex|opencode> \
   --model <model-id> \
   --effort <effort> \
   --skip-baseline
@@ -186,7 +186,7 @@ choose unrestricted execution instead of moving the run to Linux:
 <python-3.13-path> <skill-creator-path>/scripts/evaluate_skill.py \
   --skill-path <path-to-skill> \
   --run-root <path-to-run-root> \
-  --provider <claude|codex> \
+  --provider <claude|codex|opencode> \
   --model <model-id> \
   --effort <effort> \
   --permission-mode unrestricted
@@ -194,10 +194,36 @@ choose unrestricted execution instead of moving the run to Linux:
 
 The allowed values are `restricted` and `unrestricted`. Unrestricted mode
 applies to skill, baseline, and grading provider processes. It maps to
-`danger-full-access` for Codex and `bypassPermissions` for Claude. This bypasses
-provider sandbox protections and grants the agent access allowed by the host
-process, so prefer Linux when it avoids the defect. Use unrestricted mode only
-when the operator accepts that risk.
+`danger-full-access` for Codex, `bypassPermissions` for Claude, and `--auto`
+for opencode. This bypasses provider sandbox protections and grants the agent
+access allowed by the host process, so prefer Linux when it avoids the defect.
+Use unrestricted mode only when the operator accepts that risk. opencode has
+no filesystem sandbox in either mode: restricted keeps opencode's default
+permissions with permission requests auto-rejected, and unrestricted approves
+anything not explicitly denied. Document this divergence when comparing
+results across providers.
+
+### opencode provider requirements
+
+The opencode provider runs `opencode run --format json` against a private
+standalone server. Before running evals with `--provider opencode`, confirm:
+
+* the `opencode` CLI is installed and on `PATH`
+* an operator opencode config defines a non-empty `providers` section, found
+  via `OPENCODE_CONFIG` or `~/.config/opencode/opencode.json`. The evaluator
+  stages only that section into a per-job isolated home, so the run cannot
+  inherit operator defaults, skills paths, or MCP servers.
+* provider credentials are available as environment variables named in the
+  provider's `env` list. Only those declared variables reach the job
+  environment; other secret-bearing variables are filtered out.
+* skills are discovered from `.opencode/skills/` in the prepared run
+  directory. External skill scanning (`.claude`, `.agents`) is disabled for
+  the run.
+
+opencode creates its session on the first turn and refuses unknown session
+ids, so the evaluator observes the session id from the first turn's events
+and resumes later turns with `-s`. The `--effort` flag has no opencode
+equivalent and is ignored for this provider.
 
 ## Input isolation
 

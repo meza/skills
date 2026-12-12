@@ -5,6 +5,7 @@ from contextlib import redirect_stderr
 
 from scripts.evaluate.providers.claude import ClaudeProvider
 from scripts.evaluate.providers.codex import CodexProvider
+from scripts.evaluate.providers.opencode import OpenCodeProvider
 from scripts.evaluate.providers.registry import (
     PROVIDERS,
     get_provider_or_exit,
@@ -19,6 +20,7 @@ class ProviderRegistryTests(unittest.TestCase):
             {
                 "claude": ClaudeProvider,
                 "codex": CodexProvider,
+                "opencode": OpenCodeProvider,
             },
         )
 
@@ -30,6 +32,7 @@ class ProviderRegistryTests(unittest.TestCase):
         self.assertIsInstance(second, ClaudeProvider)
         self.assertIsNot(first, second)
         self.assertIsInstance(get_provider_or_exit("codex"), CodexProvider)
+        self.assertIsInstance(get_provider_or_exit("opencode"), OpenCodeProvider)
 
     def test_get_provider_documents_process_exit_contract(self):
         doc = inspect.getdoc(get_provider_or_exit)
@@ -41,6 +44,7 @@ class ProviderRegistryTests(unittest.TestCase):
     def test_get_provider_skill_root_uses_provider_contract(self):
         self.assertEqual(get_provider_skill_root_or_exit("claude"), ".claude")
         self.assertEqual(get_provider_skill_root_or_exit("codex"), ".codex")
+        self.assertEqual(get_provider_skill_root_or_exit("opencode"), ".opencode")
 
     def test_get_provider_exits_with_available_names_for_unknown_provider(self):
         stderr = io.StringIO()
@@ -51,7 +55,7 @@ class ProviderRegistryTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, 1)
         self.assertEqual(
             stderr.getvalue().strip(),
-            "Error: unknown provider 'unknown'. Available: claude, codex",
+            "Error: unknown provider 'unknown'. Available: claude, codex, opencode",
         )
 
     def test_get_provider_skill_root_exits_with_registry_error(self):
@@ -63,5 +67,5 @@ class ProviderRegistryTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, 1)
         self.assertEqual(
             stderr.getvalue().strip(),
-            "Error: unknown provider 'unknown'. Available: claude, codex",
+            "Error: unknown provider 'unknown'. Available: claude, codex, opencode",
         )
