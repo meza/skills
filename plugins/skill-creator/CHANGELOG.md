@@ -1,3 +1,10 @@
+# [skill-creator-v1.0.14](https://github.com/meza/skills/compare/skill-creator-v1.0.13...skill-creator-v1.0.14) (2026-12-12)
+
+
+### Bug Fixes
+
+* moving to pnpm ([4b117d3](https://github.com/meza/skills/commit/4b117d3b8ceaac4da32adca69e75a4ec794c9a05))
+
 # [skill-creator-v1.0.13](https://github.com/meza/skills/compare/skill-creator-v1.0.12...skill-creator-v1.0.13) (2026-09-25)
 
 
