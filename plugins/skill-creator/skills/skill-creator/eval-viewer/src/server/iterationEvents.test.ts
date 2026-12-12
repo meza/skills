@@ -1,10 +1,10 @@
-import { watch } from 'node:fs';
+import { realpathSync, watch } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { writeSampleIteration, writeSampleWorkspaceWithHistory } from '../../tests/fixtures/sampleIteration.js';
 import { vol } from '../../tests/support/memfs.js';
-import { createIterationEventHub } from './iterationEvents.js';
+import { createIterationEventHub, watchableDirectory } from './iterationEvents.js';
 
 vi.mock('./artifactSchemas.js', async () => await import('../../tests/support/fakeArtifactSchemas.js'));
 
@@ -256,6 +256,36 @@ it('logs asynchronous watcher errors without tearing down the hub', async () => 
   );
   hub.close();
   expect(registeredWatcher.close).toHaveBeenCalled();
+});
+
+it('passes non-Windows directories through unchanged', () => {
+  expect(watchableDirectory('/memory/events')).toBe('/memory/events');
+});
+
+it('watches the native realpath spelling on Windows', () => {
+  const originalPlatform = process.platform;
+  Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' });
+  try {
+    vi.mocked(realpathSync.native).mockReturnValue('C:\\Users\\runneradmin\\AppData\\Local\\Temp\\watched');
+    expect(watchableDirectory('C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\watched')).toBe(
+      'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\watched'
+    );
+  } finally {
+    Object.defineProperty(process, 'platform', { configurable: true, value: originalPlatform });
+  }
+});
+
+it('falls back to the given directory when the Windows realpath fails', () => {
+  const originalPlatform = process.platform;
+  Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' });
+  try {
+    vi.mocked(realpathSync.native).mockImplementation(() => {
+      throw new Error('ENOENT');
+    });
+    expect(watchableDirectory('C:\\missing')).toBe('C:\\missing');
+  } finally {
+    Object.defineProperty(process, 'platform', { configurable: true, value: originalPlatform });
+  }
 });
 
 it('formats non-error watcher failures in the notifier log', async () => {

@@ -122,7 +122,7 @@ interface BufferedResponse {
  * pooled keep-alive socket is reused; a fresh bounded attempt distinguishes
  * that from a genuinely failed request.
  */
-async function fetchBuffered(url: string, init?: RequestInit): Promise<BufferedResponse> {
+function fetchBuffered(url: string, init?: RequestInit): Promise<BufferedResponse> {
   return fetchBufferedAttempt(url, init, 1);
 }
 
@@ -139,9 +139,7 @@ async function fetchBufferedAttempt(
     if (attempt >= REQUEST_ATTEMPTS) {
       throw error;
     }
-    await new Promise((resolvePromise) =>
-      setTimeout(resolvePromise, REQUEST_RETRY_DELAY_MS * attempt)
-    );
+    await new Promise((resolvePromise) => setTimeout(resolvePromise, REQUEST_RETRY_DELAY_MS * attempt));
     return fetchBufferedAttempt(url, init, attempt + 1);
   }
 }

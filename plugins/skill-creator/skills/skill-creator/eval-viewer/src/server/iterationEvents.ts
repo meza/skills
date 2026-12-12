@@ -1,5 +1,5 @@
 import type { IterationIndexView } from '../shared/viewModel.js';
-import { type FSWatcher, watch } from 'node:fs';
+import { type FSWatcher, realpathSync, watch } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { loadIteration, loadIterationIndex } from './iterationRepository.js';
 import {
@@ -173,11 +173,12 @@ class IterationEventHub {
   }
 
   private watchDirectory(directory: string) {
-    if (this.watchedDirectories.has(directory)) {
+    const watchedDirectory = watchableDirectory(directory);
+    if (this.watchedDirectories.has(watchedDirectory)) {
       return;
     }
     try {
-      const watcher = watch(directory, (eventType, filename) =>
+      const watcher = watch(watchedDirectory, (eventType, filename) =>
         this.scheduleIterationChecks(directory, eventType, filename)
       );
       // Watcher errors arrive asynchronously (Windows emits them readily);
@@ -215,4 +216,24 @@ class IterationEventHub {
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * Returns the path spelling fs.watch should use for a directory.
+ *
+ * libuv 1.52.x (Node 24.16 through 24.20) aborts the whole process when a
+ * filesystem event's long path does not share the watched directory's prefix.
+ * Temporary roots spelled with an 8.3 short component (C:\Users\RUNNER~1\...)
+ * fail that prefix check on Windows. Watching the native realpath avoids the
+ * mismatch; non-Windows platforms keep the given path unchanged.
+ */
+export function watchableDirectory(directory: string): string {
+  if (process.platform !== 'win32') {
+    return directory;
+  }
+  try {
+    return realpathSync.native(directory);
+  } catch {
+    return directory;
+  }
 }
